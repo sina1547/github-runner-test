@@ -1,0 +1,30 @@
+name: GitHub Runner Smoke Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke-test:
+    name: Verify hosted runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm runner started
+        run: |
+          echo "RUNNER_STARTED=YES"
+          echo "UTC_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "RUNNER_OS=$RUNNER_OS"
+          echo "RUNNER_ARCH=$RUNNER_ARCH"
+      - name: Run shell checks
+        run: |
+          set -eu
+          test "$(uname -s)" = "Linux"
+          echo "SHELL_TEST=PASS"
+          echo "GITHUB_ACTIONS=$GITHUB_ACTIONS"
+      - name: Final result
+        run: echo "GITHUB_RUNNER_TEST=SUCCESS"
